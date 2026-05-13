@@ -158,11 +158,11 @@ oyuncu = Poligon(oyuncu_sekil, (Genişlik/2, Yükseklik/2), (180,180,180))
 
 
 # ===================== ENGEL / PARÇA ====================
-
 def engel_uret(level):
     tipler = [sekil_yildiz, sekil_altiGenişlik, sekil_asteroit, sekil_hilal]
     eng = []
-    for _ in range(1):
+    # Seviye arttıkça düşman sayısı artsın (Örn: Seviye 1'de 2 engel, Seviye 2'de 3 engel)
+    for _ in range(1 + level): 
         sek = random.choice(tipler)()
         p = Poligon(sek, (random.randint(80,Genişlik-80), random.randint(80,Yükseklik-80)), (255,230,120))
         h = 70 + 25*level
