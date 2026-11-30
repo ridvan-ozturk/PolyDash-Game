@@ -69,7 +69,7 @@ def sekil_yildiz():
         v.append(Vec(math.cos(a)*r, math.sin(a)*r))
     return saat_yonu_duzelt(v)
 
-def sekil_altiGenişlik():
+def sekil_altigen():
     r = random.randint(25, 45)
     return saat_yonu_duzelt([Vec(math.cos(i*math.pi/3)*r, math.sin(i*math.pi/3)*r) for i in range(6)])
 
@@ -93,7 +93,7 @@ def sekil_hilal():
         v.append(Vec(math.cos(a)*r + R*0.35, math.sin(a)*r))
     return saat_yonu_duzelt(v)
 
-def sekil_buYükseklik_meteor():
+def sekil_buyuk_meteor():
     n = random.randint(11, 15)
     R = random.randint(55, 75)
     v = []
@@ -159,7 +159,7 @@ oyuncu = Poligon(oyuncu_sekil, (Genişlik/2, Yükseklik/2), (180,180,180))
 
 # ===================== ENGEL / PARÇA ====================
 def engel_uret(level):
-    tipler = [sekil_yildiz, sekil_altiGenişlik, sekil_asteroit, sekil_hilal]
+    tipler = [sekil_yildiz, sekil_altigen, sekil_asteroit, sekil_hilal]
     eng = []
     # Seviye arttıkça düşman sayısı artsın (Örn: Seviye 1'de 2 engel, Seviye 2'de 3 engel)
     for _ in range(1 + level): 
@@ -189,7 +189,7 @@ def meteor_yarat(level, hedef):
     if kenar == "ust":  bas = Vec(random.uniform(60,Genişlik-60), -M)
     if kenar == "alt":  bas = Vec(random.uniform(60,Genişlik-60), Yükseklik+M)
 
-    sek = sekil_buYükseklik_meteor()
+    sek = sekil_buyuk_meteor()
     p = Poligon(sek, bas, (210,170,140))
 
     yon = (hedef - bas)
