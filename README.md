@@ -1,12 +1,12 @@
 # PolyDash
 
-Pygame ile yazılmış, hızlı tempolu bir uzay arenası hayatta kalma oyunu. Engellerden kaç, yeşil parçaları topla, seviyeyi geç. Oyunun asıl teknik kısmı, çarpışma algılamayı **Separating Axis Theorem (SAT)** ile sıfırdan yazmak.
+Programlamaya Giriş dersinde Python ve Pygame ile yaptığım bir uzay oyunu. Amaç, hareket eden engellere çarpmadan yeşil parçaların hepsini toplamak.
+
+Vizede teslim ettiğim sürümde her seviyede tek bir engel vardı. Daha sonra seviye ilerledikçe engel sayısını ve hızını artırdım. İki sürümü karşılaştırmak istersen ilkini [v1-vize-surumu](v1-vize-surumu/) klasörüne koydum.
 
 ![Oynanış](images/polydash_play.png)
 
-## Oyun
-
-Oyuncu, ekranda sürekli hareket eden poligon şeklindeki engellerin arasında dolaşır. Her seviyede ekrandaki tüm yeşil parçaları toplayınca bir üst seviyeye geçilir. Seviye arttıkça daha fazla ve daha hızlı engel gelir.
+## Nasıl oynanıyor?
 
 | Tuş | İşlevi |
 |---|---|
@@ -14,23 +14,21 @@ Oyuncu, ekranda sürekli hareket eden poligon şeklindeki engellerin arasında d
 | `SPACE` | Dash (kısa süreli hız + dokunulmazlık) |
 | `ENTER` | Başla / yeniden başlat |
 
-**Mekanikler**
+Üç canın var. Bir engele çarptığında bir can kaybedip ekranın ortasına dönüyorsun. Kısa bir süre de dokunulmaz oluyorsun.
 
-- **3 can.** Engele çarpınca bir can gider, oyuncu merkeze döner ve kısa süre dokunulmaz olur.
-- **Dash barı.** Dash tüm barı harcar. Her yeşil parça barın üçte birini doldurur, yani yeniden dash atmak için 3 parça toplamak gerekir; bu da risk alıp parça toplamayı teşvik eder.
-- **Meteor (seviye 3+).** Ekran dışından oyuncunun o anki konumuna doğru bir meteor yollanır. Meteor girmeden önce kenarda bir uyarı belirir, böylece tepki vermek için süre kalır.
-- **Prosedürel engeller.** Yıldız, altıgen, asteroit, hilal ve meteor şekilleri `random` ile her seferinde farklı üretilir.
-- **Görsel efektler.** Dash izi, parça toplayınca saçılan parçacıklar, kayan yıldız arka planı.
+Hareket ederken boşluk tuşuna basarsan hızlanıp engellerin arasından geçebilirsin. Bu hareket tüm enerji çubuğunu tüketiyor. Tekrar kullanmak için üç yeşil parça toplaman gerekiyor.
 
-## Teknik not: SAT çarpışma algılama
+Üçüncü seviyeden itibaren ekranın kenarında kırmızı bir işaret de çıkıyor. Meteor o yönden, uyarı çıktığı anda bulunduğun noktaya doğru geliyor.
 
-İki poligon arasında onları ayıran bir eksen bulunabiliyorsa çarpışma yoktur. Kodda bu şöyle işliyor:
+## Çarpışmayı nasıl hesapladım?
 
-1. `kenar_normalleri()` iki poligonun her kenarından bir test ekseni çıkarır.
-2. `izduser()` iki şekli de bu eksene izdüşürür ve `(min, max)` aralığını verir.
-3. Herhangi bir eksende aralıklar ayrıksa `sat_carpisma()` `None` döner. Hiçbir eksen ayıramazsa çarpışma vardır ve en az örtüşen eksen ile örtüşme miktarı döner; `carp()` bunu şekilleri birbirinden itmek için kullanır.
+Engeller döndüğü için şekillerin köşe noktalarını kullanarak çarpışmayı hesaplamak istedim. Bunun için **Ayıran Eksen Teoremi’ni (SAT)** uyguladım.
 
-**Bilinen sınırlama:** SAT matematiksel olarak sadece konveks şekillerde doğrudur. Yıldız ve hilal gibi konkav şekiller bu oyunda dışbükey kabukları gibi davranır, yani oyuncu yıldızın iç boşluğuna girdiğinde de çarpışma algılanabilir. İdeal çözüm konkav şekli konveks parçalara (üçgenlere) ayırıp her parçayı ayrı test etmektir; proje kapsamı için bu yapılmadı. Bu da yapılacaklar listesinde.
+1. `kenar_normalleri()` ile iki çokgenin kenarlarına dik eksenleri buluyorum.
+2. `izduser()` ile her iki şeklin aynı eksen üzerinde kapladığı aralığı hesaplıyorum.
+3. Tek bir eksende bile aralıklar birbirinden ayrıysa `sat_carpisma()` çarpışma olmadığını bildiriyor. Aksi durumda `carp()` en az örtüşme olan ekseni kullanarak şekilleri birbirinden ayırıyor.
+
+**Henüz çözemediğim bir durum var.** Bazen yıldızın iki kolu arasından geçerken boşlukta olsan bile oyun çarptığını sayıyor. Kullandığım yöntem dışbükey çokgenlerde çalışıyor. Yıldız ve hilal gibi içbükey şekilleri daha küçük dışbükey parçalara ayırıp her birini ayrı ayrı kontrol etmeyi denemek istiyorum.
 
 ## Çalıştırma
 
@@ -43,21 +41,12 @@ python -m pip install -r requirements.txt
 python PolyDash.py
 ```
 
-## Dosyalar
+## Kod ve rapor
 
-| Yol | Açıklama |
-|---|---|
-| `PolyDash.py` | Oyunun güncel sürümü |
-| `PolyDash_Rapor.pdf` | Proje raporu (SAT, meteor sistemi, karşılaşılan zorluklar) |
-| `v1-vize-surumu/` | Vize teslimindeki ilk sürüm ve raporu. Güncel sürümde seviye başına engel sayısı artıyor, vizede sabit 1 engel var |
+[Güncel oyun kodu](PolyDash.py) · [Proje raporu](PolyDash_Rapor.pdf) · [Vize sürümü](v1-vize-surumu/)
 
-## Geliştirme fikirleri
-
-- [ ] Konkav şekiller için konveks ayrıştırma (convex decomposition)
-- [ ] En yüksek skorun dosyaya kaydedilmesi
-- [ ] Ses efektleri
-- [ ] Oyun içi menüde kontrol ekranı
+İleride en yüksek skoru bir dosyada saklamak, ses efektleri eklemek ve tuşları oyun menüsünde göstermek istiyorum.
 
 ## Ders
 
-Programlamaya Giriş, Bursa Uludağ Üniversitesi TBMYO, Robotik ve Yapay Zeka (Kasım 2025).
+Programlamaya Giriş, Bursa Uludağ Üniversitesi TBMYO, Robotik ve Yapay Zekâ (Kasım 2025).
