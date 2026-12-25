@@ -37,7 +37,9 @@ Oyuncu, ekranda sürekli hareket eden poligon şeklindeki engellerin arasında d
 Python 3.8+ ve pygame gerekir.
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/ridvan-ozturk/PolyDash-Game.git
+cd PolyDash-Game
+python -m pip install -r requirements.txt
 python PolyDash.py
 ```
 

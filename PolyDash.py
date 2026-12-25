@@ -295,7 +295,7 @@ while calis:
     if tus[pygame.K_SPACE] and dash >= dash_maliyet:
         if oyuncu.hiz.length() > 0:
             dash -= dash_maliyet
-            dokunmaz = 0.4
+            dokunmaz = max(dokunmaz, 0.4)
             oyuncu.hiz = oyuncu.hiz.normalize()*900
 
     # hareket
@@ -354,11 +354,11 @@ while calis:
                 n = (b.pos - a.pos).normalize()
                 va, vb = a.hiz.dot(n), b.hiz.dot(n)
                 if va > 0: a.hiz -= n*(va*1.8)
-                if vb > 0: b.hiz -= n*(vb*1.8)
+                if vb < 0: b.hiz -= n*(vb*1.8)
 
     # oyuncu–engel çarpışma
     for e in engeller:
-        if carp(oyuncu, e) and dokunmaz == 0:
+        if dokunmaz == 0 and carp(oyuncu, e):
             can -= 1
             dokunmaz = 1
             oyuncu.pos = Vec(Genişlik/2, Yükseklik/2); oyuncu.hiz = Vec()
